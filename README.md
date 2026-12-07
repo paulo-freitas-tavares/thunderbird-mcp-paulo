@@ -1,6 +1,20 @@
-# MCP for Thunderbird — Paulo Edition 1.0.0
+# MCP for Thunderbird · Paulo Edition 1.0.0
 
 Based on Wade J. Beckett’s MCP for Thunderbird. This edition adds folder management, native filter management and verified transfers. Build its add-on with `node packaging/build-xpi.mjs --version 1.0.0`. Use the matching Paulo Edition native host. The original project documentation follows below. Installer links and platform release information in that documentation refer to the upstream distribution.
+
+## Optional remote access through Cloudflare Tunnel
+
+The packaged native host listens on loopback and uses a local bearer token. For a remote OAuth client, first deploy a separate MCP gateway on the Thunderbird computer. The gateway must authenticate the remote client, enforce its access policy, and connect locally to the native host using the host's current credentials. This release supplies the host and add-on. You supply the gateway. Confirm that its MCP endpoint works locally and that unauthenticated tool requests are rejected before publishing it.
+
+1. Add your own domain to Cloudflare and enable Cloudflare DNS for it. In the Cloudflare dashboard, create a Cloudflare Tunnel using the **cloudflared** connector.
+2. Select the operating system of the Thunderbird computer and run the installation and service commands displayed for that tunnel. Keep the tunnel token private. Wait until Cloudflare reports the connector as healthy.
+3. Add a **Published application** route. For example, use the public hostname `thunderbird.example.com`, the service type **HTTP**, and the local address `127.0.0.1:PORT`. Replace the hostname and PORT with your domain and your gateway's listening port. Point this route to the authenticated gateway. The native host checks loopback Host headers and handles local credentials.
+4. Configure the gateway's public OAuth issuer and resource URLs to match its deployment. If the gateway serves MCP at `/mcp`, register `https://thunderbird.example.com/mcp` in your MCP client. The tunnel provides transport; the gateway provides OAuth.
+5. From outside the local network, verify that an unauthenticated MCP request receives an authentication challenge, then sign in and test a read-only operation such as listing the enabled accounts. Thunderbird, the gateway and the tunnel connector must all be running.
+
+[Cloudflare Tunnel setup guide](https://developers.cloudflare.com/tunnel/get-started/)
+
+## Original project documentation
 
 # MCP for Thunderbird
 
