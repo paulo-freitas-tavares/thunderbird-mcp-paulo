@@ -14,6 +14,20 @@ The packaged native host listens on loopback and uses a local bearer token. For 
 
 [Cloudflare Tunnel setup guide](https://developers.cloudflare.com/tunnel/get-started/)
 
+## Connect Thunderbird to ChatGPT
+
+Start Thunderbird with the Paulo Edition add-on and matching native host. In the add-on options, enable the account and tools you want to use. Complete the Cloudflare setup above and have your OAuth-enabled MCP gateway running before creating the plugin.
+
+1. Open **Plugins** in ChatGPT on the web. Click **+** and choose **Add custom MCP server**. In a managed workspace, the corresponding admin command is **Plugins → Add → Create MCP plugin**.
+2. Enter a recognizable name such as **Thunderbird · Paulo Edition**. Under **Connection**, choose **Server URL** and enter `https://thunderbird.yourdomain.com/mcp`, replacing the hostname with your own. Cloudflare already provides the tunnel in this setup.
+3. Choose **OAuth**. If your gateway supports dynamic client registration, select **DCR** where offered. If it uses a pre-registered client, enter the OAuth client ID and, for a confidential client, its secret in the plugin form. When registering that client at your provider, copy the callback URL shown by ChatGPT exactly. Keep the Cloudflare tunnel token and the Thunderbird host token in their respective local services.
+4. Review the permissions and warning, acknowledge it and select **Create as a plugin**. Open the new plugin in your personal or workspace plugin list, install it, and complete the OAuth sign-in when prompted.
+5. In a new chat, type `@`, select the plugin and ask: **“Use mail_accounts to list the Thunderbird accounts I have enabled.”** Check the result against the account list in Thunderbird. This first test only reads account information.
+
+If the plugin connects but a tool is missing, check its permissions in Thunderbird, then refresh the tool list in the ChatGPT plugin settings.
+
+[OpenAI guide to connecting a custom MCP server](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+
 ## Original project documentation
 
 # MCP for Thunderbird
