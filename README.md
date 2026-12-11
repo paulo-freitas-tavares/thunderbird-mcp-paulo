@@ -117,7 +117,7 @@ Start a new chat, select the plugin and ask it to call `mail_accounts`. Compare 
 
 ## Test coverage
 
-The source archive includes tests for verified transfers, native filter management and folder deletion. In a check of the published 1.0.0 source, 287 focused JavaScript tests for those areas passed. This is a local automated test result. The manifest’s Thunderbird 140 minimum is separate from validation of the new tools in a live Thunderbird installation on each supported version.
+The source archive includes tests for verified transfers, native filter management and folder deletion. In a check of the published 1.0.0 source, 287 focused JavaScript tests for those areas passed. Paulo Edition was also tested in a live Thunderbird 161 installation. The manifest declares Thunderbird 140 as the minimum version. Thunderbird 161 is the version on which the Paulo Edition tools were validated in Thunderbird.
 
 ## Credits and licence
 
