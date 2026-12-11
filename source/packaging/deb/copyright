@@ -1,0 +1,33 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: mcp-for-thunderbird
+Upstream-Contact: https://github.com/wadejbeckett/mcp-for-thunderbird/issues
+Source: https://github.com/wadejbeckett/mcp-for-thunderbird
+Comment: This package holds the host program of MCP for Thunderbird. The
+ program statically links the Go standard library and runtime and the Go
+ modules named in /usr/share/doc/mcp-for-thunderbird/THIRD_PARTY_LICENSES,
+ which carries the full text of each of their licences (BSD-3-Clause, MIT
+ and Apache-2.0). NOTICE in the same folder credits the MIT-licensed
+ project that parts of the Thunderbird add-on derive from; the add-on is
+ not part of this package.
+
+Files: *
+Copyright: 2026 Wade J. Beckett and contributors
+License: GPL-3+
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3. It is also
+ installed as /usr/share/doc/mcp-for-thunderbird/LICENSE.

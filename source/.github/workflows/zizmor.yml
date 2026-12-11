@@ -1,0 +1,41 @@
+# Copyright (C) 2026 Wade J. Beckett
+# This file is part of MCP for Thunderbird, free software: you can redistribute
+# it and/or modify it under the terms of the GNU General Public License as
+# published by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It comes WITHOUT ANY WARRANTY; see LICENSE.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# zizmor: static analysis of the GitHub Actions workflows (template
+# injection, credentials left in checkouts, excessive permissions, cache
+# poisoning and more). The job fails on any finding.
+
+name: zizmor
+
+on:
+  push:
+    paths:
+      - .github/workflows/**
+  pull_request:
+    paths:
+      - .github/workflows/**
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: zizmor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@85b2b9fb8e3325e7a23d7d0a9d7ba5ae0f999e3e # v0.7.1
+        with:
+          version: 1.31.1
+          advanced-security: false # fail the job on findings instead of uploading SARIF

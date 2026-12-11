@@ -1,0 +1,59 @@
+# Copyright (C) 2026 Wade J. Beckett
+# This file is part of MCP for Thunderbird, free software: you can redistribute
+# it and/or modify it under the terms of the GNU General Public License as
+# published by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It comes WITHOUT ANY WARRANTY; see LICENSE.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# nfpm configuration for the .deb. packaging/post-build.sh runs it for each
+# linux build with MFT_VERSION, MFT_ARCH (Go arch) and MFT_BINARY set:
+#   go run github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.46.3 pkg \
+#     --config packaging/nfpm.yaml --packager deb --target dist/
+# Native-messaging hosts are registered per user, so the package installs
+# the program only; each user then runs `mcp-for-thunderbird setup`.
+
+name: mcp-for-thunderbird
+arch: ${MFT_ARCH}
+platform: linux
+version: ${MFT_VERSION}
+version_schema: semver
+section: mail
+priority: optional
+maintainer: Wade J. Beckett <25611855+wadejbeckett@users.noreply.github.com>
+vendor: Wade J. Beckett
+homepage: https://github.com/wadejbeckett/mcp-for-thunderbird
+license: GPL-3.0-or-later
+description: |-
+  Local host for the MCP for Thunderbird add-on.
+  Lets MCP clients (AI apps) work with your Thunderbird mail through the
+  MCP for Thunderbird add-on, within the limits you set in Thunderbird.
+
+contents:
+  - src: ${MFT_BINARY}
+    dst: /usr/lib/mcp-for-thunderbird/mcp-for-thunderbird
+    expand: true
+    file_info:
+      mode: 0755
+  - src: /usr/lib/mcp-for-thunderbird/mcp-for-thunderbird
+    dst: /usr/bin/mcp-for-thunderbird
+    type: symlink
+  - src: packaging/deb/copyright
+    dst: /usr/share/doc/mcp-for-thunderbird/copyright
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/doc/mcp-for-thunderbird/LICENSE
+    file_info:
+      mode: 0644
+  - src: NOTICE
+    dst: /usr/share/doc/mcp-for-thunderbird/NOTICE
+    file_info:
+      mode: 0644
+  - src: THIRD_PARTY_LICENSES
+    dst: /usr/share/doc/mcp-for-thunderbird/THIRD_PARTY_LICENSES
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: packaging/deb/postinst
+  preremove: packaging/deb/prerm

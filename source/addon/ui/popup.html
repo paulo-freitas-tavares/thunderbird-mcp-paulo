@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Copyright (C) 2026 Wade J. Beckett
+   - This file is part of MCP for Thunderbird, free software: you can redistribute
+   - it and/or modify it under the terms of the GNU General Public License as
+   - published by the Free Software Foundation, either version 3 of the License, or
+   - (at your option) any later version. It comes WITHOUT ANY WARRANTY; see LICENSE.
+   - SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP for Thunderbird</title>
+<link rel="icon" href="../icons/icon.svg">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+<main>
+<h1>MCP for Thunderbird</h1>
+<p id="state" class="state" role="status" aria-live="polite"></p>
+<ul id="notes" class="note" role="note" hidden></ul>
+<p><button type="button" id="pause">Pause</button></p>
+<h2>Recent activity</h2>
+<ul id="log" class="log"></ul>
+<p id="log-empty" class="hint" hidden>No activity yet.</p>
+<p><a href="#" id="open-options">Open options</a></p>
+</main>
+<script type="module" src="popup.js"></script>
+</body>
+</html>

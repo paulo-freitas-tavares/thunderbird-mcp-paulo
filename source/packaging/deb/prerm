@@ -1,0 +1,18 @@
+#!/bin/sh
+# Copyright (C) 2026 Wade J. Beckett
+# This file is part of MCP for Thunderbird, free software: you can redistribute
+# it and/or modify it under the terms of the GNU General Public License as
+# published by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It comes WITHOUT ANY WARRANTY; see LICENSE.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Per-user registrations live in each user's home, out of the package's
+# reach; remind the user how to remove them.
+set -e
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+  echo 'Per-user registrations stay behind. Each user can delete'
+  echo '~/.mozilla/native-messaging-hosts/mcp_for_thunderbird.json and the'
+  echo 'mcp-for-thunderbird entry in their AI apps (or run'
+  echo '`mcp-for-thunderbird setup --uninstall` before removing the package).'
+fi
+exit 0

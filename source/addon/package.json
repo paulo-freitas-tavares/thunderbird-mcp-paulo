@@ -1,0 +1,14 @@
+{
+  "name": "mcp-for-thunderbird-addon",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP for Thunderbird: the Thunderbird add-on",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.13"
+  }
+}

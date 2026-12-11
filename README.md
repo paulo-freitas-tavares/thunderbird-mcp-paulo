@@ -39,7 +39,7 @@ Before a native filter deletion, the add-on makes a backup of the account’s en
 
 ## Install on Linux
 
-The files for this version are the [Thunderbird add-on (.xpi)](Thunderbird-Paulo-1.0.0.xpi) and the [Paulo Edition source archive (.zip)](Thunderbird-Paulo-1.0.0-source.zip). The ZIP includes the matching native host source. Use it to build the host on the computer running Thunderbird. The add-on manifest declares Thunderbird 140 or later. These installation steps cover Linux.
+The files for this version are the [Thunderbird add-on (.xpi)](Thunderbird-Paulo-1.0.0.xpi) and the [Paulo Edition source archive (.zip)](Thunderbird-Paulo-1.0.0-source.zip). The ZIP includes the matching native host source. You can also browse the [published 1.0.0 source tree](source/) on GitHub. Use it to build the host on the computer running Thunderbird. The add-on manifest declares Thunderbird 140 or later. These installation steps cover Linux.
 
 1. Download both files. To check the downloads, run the following in their directory:
 
@@ -68,7 +68,7 @@ The files for this version are the [Thunderbird add-on (.xpi)](Thunderbird-Paulo
 3. In Thunderbird, open **Add-ons and Themes → gear menu → Install Add-on From File** and select `Thunderbird-Paulo-1.0.0.xpi`. In the add-on setup, enable a test account and choose **Read only**. Check **Connection details** in the add-on options to confirm the host is running.
 4. For a local MCP client that accepts a stdio command, configure the absolute path to the host you just built, with the argument `connect`. For an HTTP client running on the same computer, use the URL and bearer key shown in **Connection details**. Test with `mail_accounts`.
 
-To rebuild the add-on, run `node packaging/build-xpi.mjs --version 1.0.0` from the extracted source directory. The script, JS and Go tests, and the original `INSTALL.md`, `SECURITY.md`, `PRIVACY.md`, `CONTRIBUTING.md` and `docs/PLATFORMS.md` are inside the [source archive](Thunderbird-Paulo-1.0.0-source.zip). The original documents provide background on the upstream project. Use the Paulo Edition instructions on this page for the matching host and the added features.
+To rebuild the add-on, run `node packaging/build-xpi.mjs --version 1.0.0` from the extracted source directory. The [build script](source/packaging/build-xpi.mjs), JavaScript and Go tests, and the original [installation](source/INSTALL.md), [security](source/SECURITY.md), [privacy](source/PRIVACY.md) and [contribution](source/CONTRIBUTING.md) documents are also browsable in GitHub. The original documents provide background on the upstream project. Use the Paulo Edition instructions on this page for the matching host and the added features.
 
 ## Permissions and data
 
@@ -83,29 +83,9 @@ To rebuild the add-on, run `node packaging/build-xpi.mjs --version 1.0.0` from t
 > [!WARNING]
 > **For remote access, select Read only in the Thunderbird add-on and keep direct sending disabled.** Enforce that restriction in Thunderbird as well as in the gateway. Expose only `mail_accounts`, `mail_folders`, `mail_search` and `mail_read` for the setup below. Enforce the allowlist on tool calls as well as discovery. Email content remains untrusted even after OAuth sign-in, and read access can disclose private mail to the remote client.
 
-With Cloudflare Tunnel, mailbox data returned to the remote client travels through Cloudflare and, when used as model input, is sent to the AI provider. The gateway holds the native host’s bearer key, which can use tools enabled in Thunderbird. The gateway’s four-tool allowlist constrains requests through that gateway. Version 1.0.0 does not issue a separate read-only key. Thunderbird’s **Read only** level enforces the restriction in the add-on itself.
+With Cloudflare Tunnel, mailbox data returned to the remote client travels through Cloudflare and, when used as model input, is sent to the AI provider. The [reference gateway](gateway/README.md) uses GitHub OAuth restricted to one GitHub account and forwards only four tools. It calls the installed native host's local `connect` command, which discovers the current Thunderbird connection. This avoids copying the host bearer key into the gateway configuration. Thunderbird's **Read only** level also enforces read-only access in the add-on itself.
 
-The release supplies the host and add-on. The following steps assume you provide an authenticated FastMCP gateway, with a FastMCP instance named `mcp` in `gateway.py`.
-
-1. Set the gateway's upstream to the local MCP URL from **Connection details** in Thunderbird. Supply the current native-host bearer key through local secret configuration. Use the gateway’s connection discovery if it supports it, or update the key and reload the gateway after rotation.
-2. Configure OAuth for the public base URL, for example `https://thunderbird.yourdomain.com`. Register the upstream callback URI required by your provider and gateway, restrict authorisation to the intended account or organisation, and apply the read-only allowlist. Keep OAuth credentials in local secret configuration.
-3. From the directory containing `gateway.py`, use the gateway’s pinned dependencies if supplied. For a gateway whose only dependency is FastMCP, the setup is:
-
-   ```bash
-   python3 -m venv .venv
-   .venv/bin/python -m pip install fastmcp
-   .venv/bin/fastmcp run gateway.py:mcp \
-     --transport http --host 127.0.0.1 --port 8780 --path /mcp
-   ```
-
-4. In a second terminal, check the unauthenticated response:
-
-   ```bash
-   curl -i --max-time 10 -H 'Accept: text/event-stream' \
-     http://127.0.0.1:8780/mcp
-   ```
-
-   Expect **HTTP 401** and a **WWW-Authenticate: Bearer** challenge before publishing the route. An unauthenticated challenge confirms the first step of authentication. Test the tool policy separately after sign-in. [FastMCP CLI guide](https://gofastmcp.com/docs/cli/running)
+Follow the [gateway setup guide](gateway/README.md) to create the GitHub OAuth App, set local configuration and start FastMCP on `127.0.0.1:8780`. Verify the local HTTP 401 bearer challenge before creating the tunnel route.
 
 ### Cloudflare Tunnel
 
@@ -121,7 +101,11 @@ Start a new chat, select the plugin and ask it to call `mail_accounts`. Compare 
 
 Paulo Edition was tested in a live **Thunderbird 161** installation. The add-on manifest declares Thunderbird 140 as the minimum. Validation of the Paulo Edition tools on 140 ESR is still pending.
 
-A local run of **287 focused JavaScript tests** for verified transfers, native filter deletion and folder deletion passed against the published 1.0.0 source. The [source archive](Thunderbird-Paulo-1.0.0-source.zip) contains the JavaScript tests under `addon/test/` and Go tests for the native host under `host/` (run `go test ./...` from that directory). It also includes a GitHub Actions workflow at `.github/workflows/test.yml`. That workflow is inside the ZIP and is not active on this repository's `main` branch. The 287-test result covers JavaScript only.
+A local run of **287 focused JavaScript tests** for verified transfers, native filter deletion and folder deletion passed against the published 1.0.0 source. The [source archive](Thunderbird-Paulo-1.0.0-source.zip) contains the JavaScript tests under `addon/test/` and Go tests for the native host under `host/` (run `go test ./...` from that directory). It also includes a GitHub Actions workflow at `.github/workflows/test.yml`. The workflow is preserved inside the archived source tree, under `source/.github/workflows/`, where it is not run by GitHub Actions. The 287-test result covers JavaScript only.
+
+## Security reports
+
+Use **Report a vulnerability** on the repository’s [Security page](https://github.com/paulo-freitas-tavares/thunderbird-mcp-paulo/security) to send a private report to the maintainers. See the [security policy](SECURITY.md) for what to include.
 
 ## Credits and licence
 

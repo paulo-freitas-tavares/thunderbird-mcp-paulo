@@ -1,0 +1,16 @@
+#!/bin/sh
+# Copyright (C) 2026 Wade J. Beckett
+# This file is part of MCP for Thunderbird, free software: you can redistribute
+# it and/or modify it under the terms of the GNU General Public License as
+# published by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It comes WITHOUT ANY WARRANTY; see LICENSE.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Native-messaging hosts are registered per user, so the package cannot do
+# it for everyone; it tells the user what to run instead.
+set -e
+if [ "$1" = "configure" ]; then
+  echo 'Run `mcp-for-thunderbird setup` as your user'
+  echo '(each user who runs Thunderbird with the MCP for Thunderbird add-on runs it once).'
+fi
+exit 0

@@ -1,0 +1,30 @@
+# Copyright (C) 2026 Wade J. Beckett
+# This file is part of MCP for Thunderbird, free software: you can redistribute
+# it and/or modify it under the terms of the GNU General Public License as
+# published by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version. It comes WITHOUT ANY WARRANTY; see LICENSE.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# GreenMail for the end-to-end tests: IMAP on 127.0.0.1:3143, SMTP on
+# 127.0.0.1:3025, its REST API on 127.0.0.1:3080 (the injection suite
+# counts the mail SMTP received through it), users test and other
+# (password = login, addresses test@localhost and other@localhost).
+# The image is pinned by digest (GreenMail 2.1.14, docs/SPIKES.md "Setup").
+# run.sh uses this file with `docker compose` when the plugin is installed
+# and otherwise starts the same container with `docker run`; keep the two
+# in step.
+name: mft-e2e
+services:
+  greenmail:
+    image: greenmail/standalone@sha256:1ef95a966418cd09b7ea91d504d8c0826bbe7a2f6e679a75c601a831587c1626
+    container_name: mft-greenmail
+    environment:
+      GREENMAIL_OPTS: >-
+        -Dgreenmail.setup.test.all
+        -Dgreenmail.users=test:test@localhost,other:other@localhost
+        -Dgreenmail.hostname=0.0.0.0
+      JAVA_OPTS: -Xmx512m
+    ports:
+      - "127.0.0.1:3143:3143"
+      - "127.0.0.1:3025:3025"
+      - "127.0.0.1:3080:8080"
