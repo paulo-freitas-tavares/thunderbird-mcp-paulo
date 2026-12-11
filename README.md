@@ -16,11 +16,13 @@ Paulo Edition extends [Wade J. Beckett’s MCP for Thunderbird](https://github.c
 | Verified transfers | Check message identity, length and SHA-256 of the normalised message at the destination. Normalisation leaves the MIME body bytes unchanged, including attachment data. Verified moves between accounts use an explicitly designated retention folder in the source account. |
 | Recovery | Transfer records can be listed, inspected and reconciled with `mail_transfer_list`, `mail_transfer_inspect` and `mail_transfer_reconcile`. A pending or uncertain result calls for checking the recorded operation and the folders involved before retrying. |
 
-Moving mail or a folder to Trash is recoverable while the items remain there. Running a filter can apply its actions to multiple messages. Review the preview and the selected account and folder before confirming. ### What a verified transfer checks
+Moving mail or a folder to Trash is recoverable while the items remain there. Running a filter can apply its actions to multiple messages. Review the preview and the selected account and folder before confirming.
+
+### What a verified transfer checks
 
 The comparison uses the message's `Message-ID`, normalised byte length and SHA-256. Normalisation standardises line endings in the headers and omits only Thunderbird’s local storage headers (`X-Mozilla-Status`, `X-Mozilla-Status2` and `X-Mozilla-Keys`), which can differ between stores. It preserves the MIME body byte for byte. The check applies to what Thunderbird can currently see. It does not certify server-side retention or a backup.
 
-For **individual messages**, `mail_move` uses verification automatically for cross-account copies. Cross-account moves require an explicit `retention_folder`. The add-on verifies the destination copy before moving the original message to that retention folder in the source account, then checks the result. The transfer leaves the originals in retention for you to review and manage. A copy leaves the originals where they are.
+For **individual messages**, `mail_move` uses verification automatically for cross-account copies. Cross-account moves require an explicit `retention_folder`. The add-on verifies the destination copy before moving the original message to that retention folder in the source account, then checks the result. The transfer leaves the originals in retention. It does not automatically clean out the retention folder. Retained messages continue to occupy space in the source account and count towards its quota if stored on the mail server. Review them before removing them, and check any retention rules set by the mail provider. A copy leaves the originals where they are.
 
 For **folder hierarchies**, choose `verified: true` explicitly. The ordinary folder workflow does not provide the same per-message integrity checks. Use verified mode for valuable archives, especially across accounts.
 
@@ -79,9 +81,9 @@ To rebuild the add-on, run `node packaging/build-xpi.mjs --version 1.0.0` from t
 ## Remote access through a FastMCP gateway
 
 > [!WARNING]
-> **Use a read-only profile for remote access.** Expose only `mail_accounts`, `mail_folders`, `mail_search` and `mail_read` for the setup below. Enforce the allowlist on tool calls as well as discovery. Email content remains untrusted even after OAuth sign-in, and read access can disclose private mail to the remote client.
+> **For remote access, select Read only in the Thunderbird add-on and keep direct sending disabled.** Enforce that restriction in Thunderbird as well as in the gateway. Expose only `mail_accounts`, `mail_folders`, `mail_search` and `mail_read` for the setup below. Enforce the allowlist on tool calls as well as discovery. Email content remains untrusted even after OAuth sign-in, and read access can disclose private mail to the remote client.
 
-With Cloudflare Tunnel, mailbox data returned to the remote client travels through Cloudflare and, when used as model input, is sent to the AI provider. The gateway holds the native host’s bearer key, which can use tools enabled in Thunderbird. The gateway’s four-tool allowlist constrains requests through that gateway. Version 1.0.0 does not issue a separate read-only key. To enforce read-only access at the add-on as well, choose Thunderbird’s **Read only** level and keep direct sending disabled.
+With Cloudflare Tunnel, mailbox data returned to the remote client travels through Cloudflare and, when used as model input, is sent to the AI provider. The gateway holds the native host’s bearer key, which can use tools enabled in Thunderbird. The gateway’s four-tool allowlist constrains requests through that gateway. Version 1.0.0 does not issue a separate read-only key. Thunderbird’s **Read only** level enforces the restriction in the add-on itself.
 
 The release supplies the host and add-on. The following steps assume you provide an authenticated FastMCP gateway, with a FastMCP instance named `mcp` in `gateway.py`.
 
@@ -117,7 +119,9 @@ Start a new chat, select the plugin and ask it to call `mail_accounts`. Compare 
 
 ## Test coverage
 
-The source archive includes tests for verified transfers, native filter management and folder deletion. In a check of the published 1.0.0 source, 287 focused JavaScript tests for those areas passed. Paulo Edition was also tested in a live Thunderbird 161 installation. The manifest declares Thunderbird 140 as the minimum version. Thunderbird 161 is the version on which the Paulo Edition tools were validated in Thunderbird.
+Paulo Edition was tested in a live **Thunderbird 161** installation. The add-on manifest declares Thunderbird 140 as the minimum. Validation of the Paulo Edition tools on 140 ESR is still pending.
+
+A local run of **287 focused JavaScript tests** for verified transfers, native filter deletion and folder deletion passed against the published 1.0.0 source. The [source archive](Thunderbird-Paulo-1.0.0-source.zip) contains the JavaScript tests under `addon/test/` and Go tests for the native host under `host/` (run `go test ./...` from that directory). It also includes a GitHub Actions workflow at `.github/workflows/test.yml`. That workflow is inside the ZIP and is not active on this repository's `main` branch. The 287-test result covers JavaScript only.
 
 ## Credits and licence
 
