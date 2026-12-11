@@ -9,6 +9,39 @@ Based on Wade J. Beckett’s MCP for Thunderbird. This edition adds folder manag
 >
 > This gives you a chance to review and recover items moved to Trash before closing Thunderbird. Your mail provider may still purge Trash according to its own retention policy.
 
+## Configure and run a FastMCP gateway on Linux
+
+This example assumes you already have a FastMCP gateway implementation, saved as `gateway.py`, that exposes a FastMCP instance named `mcp`. The Paulo Edition release includes the Thunderbird add-on and native host. The gateway is a separate application.
+
+1. Start Thunderbird with the Paulo Edition add-on and matching native host. Open **Connection details** in the add-on options and note the native host's local MCP URL and access key.
+2. In your gateway's configuration, set the upstream to that local URL and send the native host key as its bearer token. The key changes when Thunderbird restarts or the key is rotated. If your gateway reads connection details automatically, use its discovery mechanism. If it uses a static key, update the key and reload its configuration after rotation.
+3. Configure the gateway's OAuth provider for the public base URL `https://thunderbird.yourdomain.com`. Register the upstream callback URL specified by your gateway's OAuth provider configuration, and restrict sign-in to the intended account or organisation. Keep OAuth client secrets and the native host key in your gateway's local secret configuration. Start with an explicit read-only tool allowlist, for example `mail_accounts`, `mail_folders`, `mail_search` and `mail_read`. Enforce that allowlist on tool calls as well as tool discovery.
+
+From the directory containing your `gateway.py`, create a virtual environment and install the dependencies for your gateway. Use its pinned requirements if supplied. For a gateway whose only dependency is FastMCP, the setup is:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install fastmcp
+```
+
+After loading the gateway's local configuration, start it in the foreground:
+
+```bash
+.venv/bin/fastmcp run gateway.py:mcp \
+  --transport http --host 127.0.0.1 --port 8780 --path /mcp
+```
+
+In a second terminal, check the unauthenticated response before adding the tunnel route:
+
+```bash
+curl -i --max-time 10 -H 'Accept: text/event-stream' \
+  http://127.0.0.1:8780/mcp
+```
+
+Expect **HTTP 401** and a **`WWW-Authenticate: Bearer …`** challenge. Investigate any other result before exposing the gateway. This check verifies the authentication challenge. After configuring the tunnel, complete OAuth in the client and verify that `mail_accounts` works and that only the intended tools are available. For the Cloudflare route below, use **HTTP** and **`127.0.0.1:8780`** if you kept the example port.
+
+[FastMCP CLI reference](https://gofastmcp.com/docs/cli/running)
+
 ## Optional remote access through Cloudflare Tunnel
 
 The packaged native host listens on loopback and uses a local bearer token. For a remote OAuth client, first deploy a separate MCP gateway on the Thunderbird computer. The gateway must authenticate the remote client, enforce its access policy, and connect locally to the native host using the host's current credentials. This release supplies the host and add-on. You supply the gateway. Confirm that its MCP endpoint works locally and that unauthenticated tool requests are rejected before publishing it.
