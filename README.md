@@ -16,7 +16,24 @@ Paulo Edition extends [Wade J. Beckett’s MCP for Thunderbird](https://github.c
 | Verified transfers | Check message identity, length and SHA-256 of the normalised message at the destination. Normalisation leaves the MIME body bytes unchanged, including attachment data. Verified moves between accounts use an explicitly designated retention folder in the source account. |
 | Recovery | Transfer records can be listed, inspected and reconciled with `mail_transfer_list`, `mail_transfer_inspect` and `mail_transfer_reconcile`. A pending or uncertain result calls for checking the recorded operation and the folders involved before retrying. |
 
-Moving mail or a folder to Trash is recoverable while the items remain there. Running a filter can apply its actions to multiple messages. Review the preview and the selected account and folder before confirming. Ordinary mail moves and verified transfers are distinct operations. Where a tool offers `verified`, explicitly select it to use the verified workflow.
+Moving mail or a folder to Trash is recoverable while the items remain there. Running a filter can apply its actions to multiple messages. Review the preview and the selected account and folder before confirming. ### What a verified transfer checks
+
+The comparison uses the message's `Message-ID`, normalised byte length and SHA-256. Normalisation standardises line endings in the headers and omits only Thunderbird’s local storage headers (`X-Mozilla-Status`, `X-Mozilla-Status2` and `X-Mozilla-Keys`), which can differ between stores. It preserves the MIME body byte for byte. The check applies to what Thunderbird can currently see. It does not certify server-side retention or a backup.
+
+For **individual messages**, `mail_move` uses verification automatically for cross-account copies. Cross-account moves require an explicit `retention_folder`. The add-on verifies the destination copy before moving the original message to that retention folder in the source account, then checks the result. The transfer leaves the originals in retention for you to review and manage. A copy leaves the originals where they are.
+
+For **folder hierarchies**, choose `verified: true` explicitly. The ordinary folder workflow does not provide the same per-message integrity checks. Use verified mode for valuable archives, especially across accounts.
+
+| Result | What to do |
+| --- | --- |
+| `completed` and `integrity_verified: true` | Check the reported paths and retain the operation ID if you need to audit the transfer. |
+| `pending` | Keep the transfer ID and use `mail_transfer_inspect`. Thunderbird or the server may still be making the destination visible. |
+| `failed` with `native_invoked: false` | Correct the reported cause before starting a new operation. The native copy did not run. |
+| Uncertain copy or retention move | If the journal reports uncertainty, inspect and reconcile the existing transfer with `mail_transfer_reconcile`. Avoid repeating the original operation while its outcome is unknown. |
+
+### Filter backups
+
+Before a native filter deletion, the add-on makes a backup of the account’s entire native filter file in the adjacent `paulo-filter-backups` directory. Deletion stops if the backup fails. The result identifies the backup file. To recover a filter, review that backup before restoring anything: replacing the whole file can also revert later changes to other filters.
 
 ## Install on Linux
 
@@ -32,6 +49,8 @@ The files for this version are the [Thunderbird add-on (.xpi)](Thunderbird-Paulo
    | --- | --- |
    | Source ZIP | `4f954c7333ddd5ac665b0c55f7633a10a2d921266d6dddb1c499fd01f6af7dd4` |
    | Add-on XPI | `17b9ef95729c00f6c9b4beb14dfc0a4ea7497158be8a6d87ea51f667aaa0b54c` |
+
+   These hashes verify the bytes against the values published here. A hash on the same repository page is not an independent release signature.
 
 2. With [Go](https://go.dev/doc/install) installed, open a terminal in the download directory and build and register the host as your normal user. The host module specifies Go 1.25 or later and names Go 1.26.10 as its preferred toolchain.
 
@@ -51,7 +70,7 @@ To rebuild the add-on, run `node packaging/build-xpi.mjs --version 1.0.0` from t
 
 ## Permissions and data
 
-- **Accounts.** No accounts are selected initially. Choose the accounts and tool groups in Thunderbird. Choose **Read only** for a first test. The Organise group includes operations that change messages, folders and filters.
+- **Accounts.** No accounts are selected initially. Choose the accounts and tool groups in Thunderbird. Choose **Read only** for a first test. **Organise** grants routine actions such as marking mail as read as well as folder moves, moves to Trash and native filter changes. Paulo Edition 1.0.0 has no separate folder or filter permission group. Enable Organise only when that combined scope is appropriate.
 - **Sending.** Direct sending starts disabled and requires a separate recipient allowlist and Thunderbird permission.
 - **Local host.** It listens on loopback and requires its local bearer key. The key changes when Thunderbird restarts or the key is rotated.
 - **Mail content.** Email text comes from senders and may contain instructions aimed at an AI client. Treat it as untrusted data. An AI client may send the material it reads to its provider.
@@ -61,6 +80,8 @@ To rebuild the add-on, run `node packaging/build-xpi.mjs --version 1.0.0` from t
 
 > [!WARNING]
 > **Use a read-only profile for remote access.** Expose only `mail_accounts`, `mail_folders`, `mail_search` and `mail_read` for the setup below. Enforce the allowlist on tool calls as well as discovery. Email content remains untrusted even after OAuth sign-in, and read access can disclose private mail to the remote client.
+
+With Cloudflare Tunnel, mailbox data returned to the remote client travels through Cloudflare and, when used as model input, is sent to the AI provider. The gateway holds the native host’s bearer key, which can use tools enabled in Thunderbird. The gateway’s four-tool allowlist constrains requests through that gateway. Version 1.0.0 does not issue a separate read-only key. To enforce read-only access at the add-on as well, choose Thunderbird’s **Read only** level and keep direct sending disabled.
 
 The release supplies the host and add-on. The following steps assume you provide an authenticated FastMCP gateway, with a FastMCP instance named `mcp` in `gateway.py`.
 
@@ -93,6 +114,10 @@ Create a tunnel with `cloudflared` on the Thunderbird computer and check that th
 In ChatGPT on the web, go to **Plugins → + → Add custom MCP server**. Select **Server URL**, enter `https://thunderbird.yourdomain.com/mcp` with your own hostname, and choose **OAuth**. Select the client registration mode your gateway supports. If using a pre-registered client, use the callback URI shown by ChatGPT for that registration. Create the plugin and sign in.
 
 Start a new chat, select the plugin and ask it to call `mail_accounts`. Compare the result with your enabled Thunderbird accounts. Verify that only the four suggested tools are listed and that the gateway refuses authenticated calls outside the allowlist. Thunderbird, the gateway and the tunnel connector must be running. [OpenAI guide to connecting and testing a plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt)
+
+## Test coverage
+
+The source archive includes tests for verified transfers, native filter management and folder deletion. In a check of the published 1.0.0 source, 287 focused JavaScript tests for those areas passed. This is a local automated test result. The manifest’s Thunderbird 140 minimum is separate from validation of the new tools in a live Thunderbird installation on each supported version.
 
 ## Credits and licence
 
