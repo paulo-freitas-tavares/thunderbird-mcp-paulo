@@ -2,6 +2,13 @@
 
 Based on Wade J. Beckett’s MCP for Thunderbird. This edition adds folder management, native filter management and verified transfers. Build its add-on with `node packaging/build-xpi.mjs --version 1.0.0`. Use the matching Paulo Edition native host. The original project documentation follows below. Installer links and platform release information in that documentation refer to the upstream distribution.
 
+## Before installing — disable automatic Trash emptying
+
+> [!IMPORTANT]
+> Before installing or enabling any automation that can move messages or folders to Trash, turn off **Empty Trash on Exit** in Thunderbird for each account the automation can access. Go to **Account Settings → [account] → Server Settings**, then clear **Empty Trash on Exit**.
+>
+> This gives you a chance to review and recover items moved to Trash before closing Thunderbird. Your mail provider may still purge Trash according to its own retention policy.
+
 ## Optional remote access through Cloudflare Tunnel
 
 The packaged native host listens on loopback and uses a local bearer token. For a remote OAuth client, first deploy a separate MCP gateway on the Thunderbird computer. The gateway must authenticate the remote client, enforce its access policy, and connect locally to the native host using the host's current credentials. This release supplies the host and add-on. You supply the gateway. Confirm that its MCP endpoint works locally and that unauthenticated tool requests are rejected before publishing it.
